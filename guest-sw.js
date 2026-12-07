@@ -41,7 +41,9 @@ self.addEventListener('fetch', event => {
     try {
       const response = await fetch(request);
       if (response.ok && response.type === 'basic') {
-        event.waitUntil(caches.open(GUEST_CACHE).then(cache => cache.put(cacheKey, response.clone())).catch(() => {}));
+        // Clone before returning the response: the page may consume its body while the cache opens.
+        const cacheCopy = response.clone();
+        event.waitUntil(caches.open(GUEST_CACHE).then(cache => cache.put(cacheKey, cacheCopy)).catch(() => {}));
       }
       return response;
     } catch {
